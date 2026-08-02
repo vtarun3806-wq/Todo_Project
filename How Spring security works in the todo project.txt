@@ -1,0 +1,42 @@
+step 1: User registers in order to access the application
+step 2: the registration details are acquired in a map format(email: password)
+step 3: the email and password is acquired from the requestBody where the password is hashed using the passwordEncoder() which returns BCryptPasswordEncoder().
+step 4: if the email already exists, then a responseEntity<String> is returned stating that the user already exists with a HttpStatus.CONFLICT.
+step 5: else the userService.createUser(User.builder().email(email).password(password).build()) is called which creates the user object using builder. The Builder pattern is used to create 	the User object in a clean and readable way. The server assigns the hashed password before saving the object. if it is successful a responseEntity<String> is returned stating that 	successfully 	registred with a HttpStatus.CREATED.
+
+step 6: userService.createUser(User.builder().email(email).password(password).build()) results in calling the userRepository.save(user) which does the job of saving the user information in 	the database table.
+
+step 7: here comes the login part again the user is expected to put his email along with the password used for registration.
+step 8: the login details are acquired in a map format(email: password)
+step 9: the email and password is acquired from the requestBody. the first step is to check whether the user is already registered by checking whether the given email exists in the 	database table, if not found ResponseEntity<>("User not Registered",HttpStatus.UNAUTHORIZED) is returned.
+
+step 10: If the user exits the the password aquired is hashed and compared with the password present in the database table with the help of 				passwordEncoder.matches(password,user.getPassword()(compares the password entered by the user with the hashed password stored in the database. Internally, BCrypt uses the salt embedded in the stored hash to verify whether the passwords match.), if the hashed password string does not match then the ResponseEntity<>("Invalid User", HttpStatus.UNAUTHORIZED) is returned.
+
+step 11: if the hashed password string matches then a token is asked to be generated with the help of jwtUtil.generateToken(email) and the token is returned as 	ResponseEntity.ok(Map.of("token",token)).
+
+step 12: SecurityFilterChain is configured such that it accepts the JwtFilter and httpSecurity as parameters and along with  http.csrf(AbstractHttpConfigurer::disable) which does not allow 	the cookies to be shared to a malicious website from the trusted one,Basically used in case of sessions(CSRF protection prevents malicious websites from forcing a logged-in user's browser to perform unwanted actions using session cookies. Since this application uses JWT instead of session-based authentication, CSRF protection is disabled.), cors like which foreign ports such as react server can access it and 	http.authorizeHttpRequests(auth ->
+                auth
+                        .requestMatchers("/auth/**").permitAll()
+                        .anyRequest().authenticated()
+        ).addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+	is responsible for allowing the requests which starts with auth and other than that all other requests are authenticated, the jwtFilter is placed before every request for the 	authentication purpose.
+
+
+step 13: the JwtUtil class comprises of methods responsible for the creation and validation of tokens along with the extraction of specific contents from the token, coming back to step 11 	where the method jwtUtil.generateToken(email) was called given the email as a parameter. Jwts.builder()
+                .subject(email)
+                .issuedAt(new Date(System.currentTimeMillis()))
+                .expiration(new Date(System.currentTimeMillis() + EXPIRATION))
+                .signWith(secretkey)
+                .compact()
+	the Jwts class is responsible for creating the tokens with the provided information such as email,data,expiration,sign(secret key)(The JJWT library (Jwts) builds the JWT by adding claims such as the subject (email), issue time, expiration time, and a digital signature using the secret key.).
+	If the given things execute properly then the server returns a token.
+
+step 14: now the user is logged in and wishes to access all the todos present,  so he is supposed to provide the token provided to him for authorization purpose. the token is given in the 	Authorization: Bearer token format now the server is supposed to verify the token and then provide access to him.
+
+ step 15: Since we have given that everyother request other than auth is to be authenticated by the JwtFilter, the JwtFilter extends a class named OncePerRequestFilter consisting of a 	method named doFilterInternal withing which the token is to be validated. First the authHeader is checked whether it is null and the substring consisting of the token alone is 	taken from and given to the jwtUtil.validateJwtToken(token) which parses the given token and validates it. The filter must tell Spring Security SecurityContextHolder.getContext()
+	.setAuthentication(auth) is used for that and then the email is extracted from the token with the help of extractEmail(String token) and then passed to var auth = new 	UsernamePasswordAuthenticationToken(
+                        email, null, List.of()); SecurityContextHolder.getContext().setAuthentication(auth). This code creates an Authentication object for the authenticated user and 	stores it in Spring Security's SecurityContext. From this point onward, Spring Security recognizes the request as coming from an authenticated user..that is the spring security 	should know whether the user is authenticated after passing all the filters and then filterChain.doFilter(request, response) is used to progressing through other filters and 	finally the user is allowed to access the requests present in the controller.
+
+
+
+
