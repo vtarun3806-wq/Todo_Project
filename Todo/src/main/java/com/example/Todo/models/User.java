@@ -10,6 +10,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 
 @Entity
 @Data
@@ -29,4 +31,7 @@ public class User {
     @NotBlank
     @NotNull
     String password;
+
+    @OneToMany(mappedBy = "user")
+    private List<Todo> todos;
 }

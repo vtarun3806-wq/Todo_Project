@@ -1,44 +1,83 @@
 package com.example.Todo.Service;
+
 import com.example.Todo.Repository.TodoRepository;
+import com.example.Todo.Repository.UserRepository;
 import com.example.Todo.models.Todo;
+import com.example.Todo.models.User;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import java.util.List;
 
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class TodoService {
-    @Autowired
-    private TodoRepository todoRepository;
-    public Todo createTodo(Todo todo)
-    {
+
+    private final TodoRepository todoRepository;
+    private final UserRepository userRepository;
+
+    public Todo createTodo(Todo todo) {
+
+        String email = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        todo.setUser(user);
+
         return todoRepository.save(todo);
     }
 
-    public Todo getTodoById(Long id)
-    {
-        return todoRepository.findById(id)
+    public Todo getTodoById(Long id) {
+
+        String email = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return todoRepository.findByIdAndUser(id, user)
                 .orElseThrow(() -> new RuntimeException("Todo not found"));
     }
 
-    public List<Todo> getTodos()
-    {
-        return todoRepository.findAll();
+    public List<Todo> getTodos() {
+
+        String email = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return todoRepository.findByUser(user);
     }
 
-    public Page<Todo> getTodosPages(int page, int size)
-    {
-        PageRequest pageable = PageRequest.of(page,size);
+    public Page<Todo> getTodosPages(int page, int size) {
+        PageRequest pageable = PageRequest.of(page, size);
         return todoRepository.findAll(pageable);
     }
 
     public Todo toggleStatus(Long id) {
 
-        Todo todo = todoRepository.findById(id)
+        String email = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Todo todo = todoRepository.findByIdAndUser(id, user)
                 .orElseThrow(() -> new RuntimeException("Todo not found"));
 
         todo.setIsCompleted(!todo.getIsCompleted());
@@ -46,8 +85,20 @@ public class TodoService {
         return todoRepository.save(todo);
     }
 
-    public void deleteTodo(Long id)
-    {
-        todoRepository.deleteById(id);
+    public void deleteTodo(Long id) {
+
+        String email = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Todo todo = todoRepository.findByIdAndUser(id, user)
+                .orElseThrow(() -> new RuntimeException("Todo not found"));
+
+        todoRepository.delete(todo);
     }
+
 }

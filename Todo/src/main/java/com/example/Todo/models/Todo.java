@@ -1,5 +1,6 @@
 package com.example.Todo.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
@@ -19,4 +20,9 @@ public class Todo {
     private String description;
 
     private Boolean isCompleted;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    @JsonIgnore
+    private User user;
 }
