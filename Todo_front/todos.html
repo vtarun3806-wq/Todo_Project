@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>TaskFlow | My Todos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="todo.css" />
+</head>
+<body>
+<div class="container" style="max-width: 600px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2>My Todos</h2>
+        <button onclick="logout()" style="width: auto; padding: 0.4rem 0.8rem; background: #64748b; margin: 0;">Logout</button>
+    </div>
+
+    <!-- Create Todo Form -->
+    <div class="form-group" style="margin-bottom: 2rem; background: #f8fafc; padding: 1.25rem; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.75rem;">Create New Todo</h3>
+        <input type="text" id="title" placeholder="Title" />
+        <input type="text" id="description" placeholder="Description" />
+        <label style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; cursor: pointer;">
+            <input type="checkbox" id="isCompleted" style="width: 1.2rem; height: 1.2rem;" />
+            <span>Mark as Completed</span>
+        </label>
+        <button onclick="createTodo()">Create Todo</button>
+    </div>
+
+    <!-- Todos List Container -->
+    <div id="todos-list" class="todo-cards">
+        <p id="empty-message">Loading todos...</p>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
